@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamara Rider — Tez Tareen Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 pb-28">
+
+  <!-- Header (Logo theme: Black, Green, Red) -->
+  <header class="bg-zinc-950 text-white sticky top-0 z-30 shadow-lg border-b-4 border-emerald-500">
+    <div class="max-w-md mx-auto px-4 py-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo Image: GitHub par apni image ka naam logo.png rakhein -->
+        <div class="w-14 h-14 bg-white rounded-xl p-1 flex items-center justify-center shrink-0 shadow">
+          <img
+            src="logo.png"
+            alt="Hamara Rider"
+            class="w-full h-full object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <span class="text-2xl hidden">🏍️</span>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-white">Hamara Rider</h1>
+            <span class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Tez Delivery</span>
+          </div>
+          <p class="text-[11px] text-emerald-400 font-medium">Aap ki zaroorat, aap ki dehleez par</p>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[10px] text-gray-300">
+            <a href="tel:03705070988" class="hover:text-white">📞 0370-5070988</a>
+            <a href="mailto:hamararider.order@gmail.com" class="hover:text-white truncate">✉️ hamararider.order@gmail.com</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2.5 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-[11px] text-gray-200 flex items-center gap-2">
+        <span class="text-emerald-400">✓</span>
+        <span>Saman market ke rozana rate par milega — final bill order confirm karte waqt WhatsApp par bheja jayega.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4">
+    <!-- Search Bar -->
+    <div class="mb-3">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Cheez talaash karein (maslan: Atta, Oil, Tamatar...)"
+        class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
+      />
+    </div>
+
+    <!-- Categories -->
+    <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
+
+    <!-- Status Note -->
+    <p id="statusNote" class="text-[11px] text-gray-400 mb-2 hidden">Loading latest items...</p>
+
+    <!-- Product List -->
+    <div id="productList" class="space-y-2.5"></div>
+
+    <!-- Custom Item Section -->
+    <div class="mt-6 bg-white p-4 rounded-xl border border-emerald-200 shadow-sm">
+      <h2 class="text-sm font-bold text-gray-900 mb-1 flex items-center gap-1.5">
+        <span>📝</span> Koi Aur Cheez Add Karein
+      </h2>
+      <p class="text-[11px] text-gray-500 mb-2.5">Jo cheez list mein na ho (maslan dawai, cold drink, specific brand), yahan likh kar add karein:</p>
+      <div class="flex gap-2">
+        <input
+          id="customItemInput"
+          type="text"
+          placeholder="Maslan: Pepsi 1.5L, Lifebuoy Soap..."
+          class="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <button id="addCustomBtn" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 active:scale-95 transition">
+          + Add
+        </button>
+      </div>
+      <div id="customItemsPreview" class="mt-2.5 space-y-1.5"></div>
+    </div>
+
+    <!-- Footer Contact -->
+    <footer class="mt-8 text-center text-xs text-gray-500 space-y-1">
+      <p class="font-bold text-gray-700">Hamara Rider — Fast Home Delivery</p>
+      <p>WhatsApp: <a href="https://wa.me/923705070988" class="text-emerald-600 font-semibold">0370-5070988</a></p>
+      <p>Email: <a href="mailto:hamararider.order@gmail.com" class="text-emerald-600 font-semibold">hamararider.order@gmail.com</a></p>
+    </footer>
+  </main>
+
+  <!-- Sticky Bottom Bar -->
+  <div id="bottomBar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] text-gray-500 font-medium">Selected Items</p>
+        <p id="totalItemsCount" class="text-base font-extrabold text-gray-900">0 Items</p>
+      </div>
+      <button
+        id="openCheckoutBtn"
+        disabled
+        class="bg-emerald-600 disabled:bg-gray-300 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm transition active:scale-95"
+      >
+        View Order →
+      </button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-zinc-950 text-white">
+        <h2 class="text-base font-bold flex items-center gap-2">
+          <span>🛒</span> Aap Ka Order
+        </h2>
+        <button id="closeCheckoutBtn" class="text-gray-300 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div>
+          <h3 class="text-xs font-bold uppercase text-gray-400 mb-2">Muntakhab Cheezein</h3>
+          <div id="checkoutItemsList" class="space-y-2 text-sm"></div>
+        </div>
+
+        <div class="space-y-3 pt-3 border-t border-gray-100">
+          <h3 class="text-xs font-bold uppercase text-gray-400">Customer Tafseel & Note</h3>
+          <input id="custName" type="text" placeholder="Aap ka Naam *" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          <input id="custPhone" type="tel" placeholder="Phone Number (Optional)" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          <textarea id="custAddress" rows="2" placeholder="Delivery Pata / Area / Gali Number *" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          <textarea id="orderNote" rows="2" placeholder="Koi Khaas Note / Hidayat (Maslan: sabzi taaza ho, call kar lein...)" class="w-full px-3 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-gray-100 bg-gray-50">
+        <button
+          id="sendWhatsAppBtn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition"
+        >
+          <span>Order on WhatsApp</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. WhatsApp Number (923XXXXXXXXX format)
+    const WHATSAPP_NUMBER = "923705070988";
+
+    // 2. Kal jab Google Sheet ban jaye, to CSV link yahan paste kar dena:
+    // Sheet Columns: Name | Category | Unit | Price | Image | Emoji
+    const SHEET_CSV_URL = "";
+
+    // Default items (Image na hone par Emoji khud dikhega)
+    let products = [
+      // Rashan
+      { id: 1, name: "Atta (20kg Bag)", category: "Rashan", unit: "20 kg", price: "Market Rate", image: "", emoji: "🌾" },
+      { id: 2, name: "Atta (10kg Bag)", category: "Rashan", unit: "10 kg", price: "Market Rate", image: "", emoji: "🌾" },
+      { id: 3, name: "Cooking Oil", category: "Rashan", unit: "1L / Pack", price: "Market Rate", image: "", emoji: "🫗" },
+      { id: 4, name: "Banaspati Ghee", category: "Rashan", unit: "1 kg", price: "Market Rate", image: "", emoji: "🧈" },
+      { id: 5, name: "Cheeni (Sugar)", category: "Rashan", unit: "1 kg", price: "Market Rate", image: "", emoji: "🍚" },
+      { id: 6, name: "Chawal Basmati", category: "Rashan", unit: "1 kg", price: "Market Rate", image: "", emoji: "🍚" },
+      { id: 7, name: "Daal Chana", category: "Rashan", unit: "1 kg", price: "Market Rate", image: "", emoji: "🫘" },
+      { id: 8, name: "Daal Masoor", category: "Rashan", unit: "1 kg", price: "Market Rate", image: "", emoji: "🫘" },
+      { id: 9, name: "Daal Moong", category: "Rashan", unit: "1 kg", price: "Market Rate", image: "", emoji: "🫘" },
+      { id: 10, name: "Chai ki Patti", category: "Rashan", unit: "Pack", price: "Market Rate", image: "", emoji: "🍵" },
+      { id: 11, name: "Namak (Salt)", category: "Rashan", unit: "Pack", price: "Market Rate", image: "", emoji: "🧂" },
+      // Sabzi & Phal
+      { id: 12, name: "Aaloo (Potato)", category: "Sabzi & Phal", unit: "1 kg", price: "Market Rate", image: "", emoji: "🥔" },
+      { id: 13, name: "Pyaaz (Onion)", category: "Sabzi & Phal", unit: "1 kg", price: "Market Rate", image: "", emoji: "🧅" },
+      { id: 14, name: "Tamatar (Tomato)", category: "Sabzi & Phal", unit: "1 kg", price: "Market Rate", image: "", emoji: "🍅" },
+      { id: 15, name: "Sabz Mirch", category: "Sabzi & Phal", unit: "250 g", price: "Market Rate", image: "", emoji: "🌶️" },
+      { id: 16, name: "Adrak / Lehsan", category: "Sabzi & Phal", unit: "250 g", price: "Market Rate", image: "", emoji: "🧄" },
+      { id: 17, name: "Kela (Banana)", category: "Sabzi & Phal", unit: "1 Darjan", price: "Market Rate", image: "", emoji: "🍌" },
+      { id: 18, name: "Seb (Apple)", category: "Sabzi & Phal", unit: "1 kg", price: "Market Rate", image: "", emoji: "🍎" },
+      { id: 19, name: "Malta (Orange)", category: "Sabzi & Phal", unit: "1 Darjan", price: "Market Rate", image: "", emoji: "🍊" },
+      // Doodh & Bakery
+      { id: 20, name: "Taaza Doodh", category: "Doodh & Bakery", unit: "1 Liter", price: "Market Rate", image: "", emoji: "🥛" },
+      { id: 21, name: "Dahi (Yogurt)", category: "Doodh & Bakery", unit: "1 kg", price: "Market Rate", image: "", emoji: "🥣" },
+      { id: 22, name: "Anday (Eggs)", category: "Doodh & Bakery", unit: "1 Darjan", price: "Market Rate", image: "", emoji: "🥚" },
+      { id: 23, name: "Double Roti (Bread)", category: "Doodh & Bakery", unit: "Large", price: "Market Rate", image: "", emoji: "🍞" },
+      { id: 24, name: "Rusk / Papay", category: "Doodh & Bakery", unit: "Pack", price: "Market Rate", image: "", emoji: "🍪" }
+    ];
+
+    let cart = {};
+    let customItems = [];
+    let currentCategory = "All";
+    let searchQuery = "";
+
+    const categoryTabsEl = document.getElementById("categoryTabs");
+    const productListEl = document.getElementById("productList");
+    const totalItemsCountEl = document.getElementById("totalItemsCount");
+    const openCheckoutBtn = document.getElementById("openCheckoutBtn");
+    const checkoutModal = document.getElementById("checkoutModal");
+    const closeCheckoutBtn = document.getElementById("closeCheckoutBtn");
+    const checkoutItemsListEl = document.getElementById("checkoutItemsList");
+    const customItemInput = document.getElementById("customItemInput");
+    const addCustomBtn = document.getElementById("addCustomBtn");
+    const customItemsPreview = document.getElementById("customItemsPreview");
+    const statusNoteEl = document.getElementById("statusNote");
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").trim());
+        if (cols[0]) {
+          rows.push({
+            id: i,
+            name: cols[0],
+            category: cols[1] || "Deegar",
+            unit: cols[2] || "-",
+            price: cols[3] || "Market Rate",
+            image: cols[4] || "",
+            emoji: cols[5] || "🛒"
+          });
+        }
+      }
+      return rows;
+    }
+
+    async function loadFromGoogleSheet() {
+      if (!SHEET_CSV_URL) return;
+      statusNoteEl.classList.remove("hidden");
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const csvText = await res.text();
+        const sheetProducts = parseCSV(csvText);
+        if (sheetProducts.length > 0) {
+          products = sheetProducts;
+          renderCategories();
+          renderProducts();
+        }
+        statusNoteEl.classList.add("hidden");
+      } catch (err) {
+        statusNoteEl.textContent = "Offline list dikhayi ja rahi hai.";
+      }
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category))];
+      categoryTabsEl.innerHTML = cats.map(cat => {
+        const active = cat === currentCategory;
+        return `<button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-zinc-900 text-white shadow' : 'bg-white text-gray-600 border border-gray-200'}">${cat}</button>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProductMedia(p) {
+      const fallbackEmoji = p.emoji || "🛒";
+      if (p.image && p.image.trim() !== "") {
+        return `
+          <div class="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span class="text-2xl hidden">${fallbackEmoji}</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0 text-2xl">
+          ${fallbackEmoji}
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const filtered = products.filter(p => {
+        const matchCat = currentCategory === "All" || p.category === currentCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      productListEl.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const priceLabel = isNaN(p.price) || !p.price ? (p.price || "Market Rate") : `Rs. ${p.price}`;
+        return `
+          <div class="bg-white p-2.5 rounded-xl border border-gray-200 flex items-center justify-between gap-2.5 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderProductMedia(p)}
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-gray-800 truncate">${p.name}</h3>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span class="text-xs text-gray-500">${p.unit}</span>
+                  <span class="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded-full border border-emerald-100">${priceLabel}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="updateQty(${p.id}, -1)" class="w-8 h-8 rounded-lg bg-gray-100 text-gray-800 font-bold text-lg flex items-center justify-center ${qty === 0 ? 'opacity-40' : ''}">-</button>
+              <span class="w-6 text-center text-sm font-extrabold">${qty}</span>
+              <button onclick="updateQty(${p.id}, 1)" class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-lg flex items-center justify-center active:scale-95">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      updateSummary();
+      renderProducts();
+    }
+
+    function renderCustomItems() {
+      customItemsPreview.innerHTML = customItems.map((item, idx) => `
+        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-lg text-xs">
+          <span class="text-emerald-950 font-semibold">• ${item}</span>
+          <button onclick="removeCustomItem(${idx})" class="text-red-600 font-bold ml-2">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function removeCustomItem(idx) {
+      customItems.splice(idx, 1);
+      renderCustomItems();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const count = Object.values(cart).reduce((a, b) => a + b, 0) + customItems.length;
+      totalItemsCountEl.textContent = `${count} ${count === 1 ? 'Item' : 'Items'}`;
+      openCheckoutBtn.disabled = count === 0;
+    }
+
+    addCustomBtn.addEventListener("click", () => {
+      const val = customItemInput.value.trim();
+      if (!val) return;
+      customItems.push(val);
+      customItemInput.value = "";
+      renderCustomItems();
+      updateSummary();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    openCheckoutBtn.addEventListener("click", () => {
+      let html = "";
+      Object.keys(cart).forEach(id => {
+        const p = products.find(x => x.id == id);
+        if (p) {
+          html += `<div class="flex justify-between items-center py-1.5 border-b border-gray-100"><span>${p.emoji || '🛒'} ${p.name} (${p.unit})</span><span class="font-bold bg-gray-100 px-2 py-0.5 rounded">x${cart[id]}</span></div>`;
+        }
+      });
+      customItems.forEach(item => {
+        html += `<div class="flex justify-between items-center py-1.5 border-b border-gray-100"><span>📝 ${item}</span><span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Custom</span></div>`;
+      });
+      checkoutItemsListEl.innerHTML = html;
+      checkoutModal.classList.remove("hidden");
+    });
+
+    closeCheckoutBtn.addEventListener("click", () => checkoutModal.classList.add("hidden"));
+
+    document.getElementById("sendWhatsAppBtn").addEventListener("click", () => {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const note = document.getElementById("orderNote").value.trim();
+
+      if (!name || !address) {
+        alert("Barah-e-karam apna Naam aur Delivery Pata zaroor likhein!");
+        return;
+      }
+
+      let message = `*Hamara Rider — Naya Order* 🏍️\n\n`;
+      Object.keys(cart).forEach(id => {
+        const p = products.find(x => x.id == id);
+        if (p) {
+          message += `• ${p.name} (${p.unit}) — Qty: ${cart[id]}\n`;
+        }
+      });
+      if (customItems.length > 0) {
+        message += `\n*Deegar Cheezein (Custom):*\n`;
+        customItems.forEach(item => {
+          message += `• ${item}\n`;
+        });
+      }
+      if (note) {
+        message += `\n*Khaas Note:* ${note}\n`;
+      }
+      message += `\n*Naam:* ${name}`;
+      if (phone) message += `\n*Phone:* ${phone}`;
+      message += `\n*Pata:* ${address}\n\n_Barah-e-karam aaj ke rate ke mutabiq final bill confirm karein._`;
+
+     
