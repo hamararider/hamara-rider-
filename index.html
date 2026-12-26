@@ -29,7 +29,7 @@
   <ul class="my-4 text-sm space-y-1 border-l-4 border-red-600 pl-3">
     <li><b>Waqt:</b> subah 8 se raat 9 baje tak</li>
     <li><b>Delivery:</b> 30–45 minute mein</li>
-    <li><b>Charges:</b> Rs 100 se 250, faasle ke hisaab se</li>
+    <li><b>Charges:</b> Rs 100 se 250, aap ki location se faasle ke hisaab se</li>
     <li><b>Payment:</b> Cash on Delivery</li>
     <li><b>Rate:</b> market ke rozana rate, final bill WhatsApp par</li>
   </ul>
@@ -69,6 +69,7 @@
     <textarea id="cAddr" class="field" placeholder="Pata / mohalla / gali *"></textarea>
     <textarea id="cNote" class="field" placeholder="Koi hidayat (maslan: sabzi taaza ho)"></textarea>
     <button onclick="send()" class="w-full bg-green-600 text-white py-3 rounded-full font-semibold">WhatsApp par order bhejein</button>
+    <p class="text-sm">Order bhejne ke baad WhatsApp chat mein apni <b>Current Location</b> bhi bhejein. Dawai ke liye parchi ki photo bhi bhejein.</p>
   </div>
 </div>
 
@@ -76,7 +77,7 @@
 const WHATSAPP = "923705070988";
 // Google Sheet ka CSV link yahan quotes ke andar paste karein
 // Columns: Name | Category | Unit | Price | Image | Emoji
-const SHEET_CSV_URL = "";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1lrTm3Vk2BKs8VtF4foQT3HZHhPITVUigRjbVeizAaxc/gviz/tq?tqx=out:csv&headers=1";
 
 const make = (category, text) => text.split(";").map(s => {
   const [name, unit, emoji] = s.split("|");
@@ -130,7 +131,7 @@ function openOrder(){
 function send(){
   const [name, phone, addr, note] = ["cName","cPhone","cAddr","cNote"].map(id => $(id).value.trim());
   if (!name || !addr) return alert("Apna naam aur delivery pata likhein.");
-  const msg = `*Hamara Rider — Naya Order*\n\n${lines().join("\n")}\n\n*Naam:* ${name}\n*Phone:* ${phone||"-"}\n*Pata:* ${addr}\n*Note:* ${note||"-"}\n\nAaj ke rate ke mutabiq final bill confirm karein.`;
+  const msg = `*Hamara Rider — Naya Order*\n\n${lines().join("\n")}\n\n*Naam:* ${name}\n*Phone:* ${phone||"-"}\n*Pata:* ${addr}\n*Note:* ${note||"-"}\n\nAaj ke rate ke mutabiq final bill confirm karein.\n\n📍 Main apni Current Location is ke baad bhej raha/rahi hoon.`;
   location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 function parseCSV(t){
