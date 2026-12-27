@@ -107,7 +107,7 @@ function render(){
     const m = p.name.match(/^(.*?)[\s\-–—|]*([\u0600-\u06FF].*)$/);
     const en = m ? m[1] : p.name, ur = m ? m[2] : "";
     return `<div class="flex items-center gap-3 py-2.5">${pic}
-      <div class="flex-1 min-w-0"><b class="text-sm block">${esc(en)}</b>${ur ? `<div class="urdu text-base text-left" dir="rtl">${esc(ur)}</div>` : ""}<div class="text-xs text-zinc-500">${esc(p.unit)}, ${esc(price)}</div></div>
+      <div class="flex-1 min-w-0"><b class="text-sm block">${esc(en)}</b>${ur ? `<div class="urdu text-left pb-2" dir="rtl">${esc(ur)}</div>` : ""}<div class="text-xs text-zinc-500">${esc(p.unit)}, ${esc(price)}</div></div>
       <button onclick="qty(${i},-1)" class="w-9 h-9 rounded-full bg-zinc-100">−</button>
       <span class="w-5 text-center">${cart[key(p)]||0}</span>
       <button onclick="qty(${i},1)" class="w-9 h-9 rounded-full bg-green-600 text-white">+</button></div>`;
