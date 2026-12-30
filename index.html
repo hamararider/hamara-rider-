@@ -94,7 +94,15 @@ const UR = {"Atta (20kg Bag)": "آٹا", "Atta (10kg Bag)": "آٹا", "Cooking O
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const key = p => p.name + " (" + p.unit + ")";
-const cart = {};
+const cart = {}, step = {}; // cart: kitni dafa, step: chuna hua wazan (kg ya liter)
+// Sirf khuli cheezon ke buttons: Unit "1 kg" ya doodh "1 Liter"
+function sizes(p){
+  const u = p.unit.trim();
+  if (/^1\s*kg$/i.test(u)) return /chai|tea|چائے/i.test(p.category+" "+p.name) ? [.1,.25,.5,1] : [.25,.5,1,2,5];
+  if (/^1\s*(l|liter|litre)$/i.test(u) && /doodh|milk|دودھ/i.test(p.name)) return [.5,1,2];
+  return null;
+}
+const amount = (x,u) => /kg/i.test(u) ? (x<1 ? Math.round(x*1000)+" gm" : +x.toFixed(2)+" kg") : (x===.5 ? "½ liter" : +x.toFixed(2)+" liter");
 let extras = [], category = "All", cats = [];
 
 function render(){
@@ -108,21 +116,31 @@ function render(){
     // English naam upar, Urdu naam neeche
     const m = p.name.match(/^(.*?)[\s\-–—|]*([\u0600-\u06FF].*)$/);
     const en = m ? m[1] : p.name, ur = m ? m[2] : (UR[p.name] || "");
-    return `<div class="flex items-center gap-3 p-2.5 bg-white rounded-xl border border-green-100">${p.image ? pic : ""}
+    return `<div class="p-2.5 bg-white rounded-xl border border-green-100"><div class="flex items-center gap-3">${p.image ? pic : ""}
       <div class="flex-1 min-w-0"><b class="text-sm block">${esc(en)}</b>${ur ? `<div class="urdu text-left pb-2" dir="rtl">${esc(ur)}</div>` : ""}<div class="text-xs text-zinc-500">${esc(p.unit)}, ${esc(price)}</div></div>
       <button onclick="qty(${i},-1)" class="w-9 h-9 rounded-full bg-zinc-100">−</button>
-      <span class="w-5 text-center">${cart[key(p)]||0}</span>
-      <button onclick="qty(${i},1)" class="w-9 h-9 rounded-full y font-bold">+</button></div>`;
+      <span class="min-w-[1.25rem] text-center text-sm">${!cart[key(p)] ? 0 : sizes(p) ? amount(cart[key(p)]*step[key(p)], p.unit) : cart[key(p)]}</span>
+      <button onclick="qty(${i},1)" class="w-9 h-9 rounded-full y font-bold">+</button></div>
+      ${sizes(p) ? `<div class="flex flex-wrap gap-1.5 mt-2">${sizes(p).map(x => `<button onclick="pick(${i},${x})" class="px-2.5 py-1.5 rounded-full border text-xs ${cart[key(p)] && step[key(p)]===x ? 'y font-semibold' : 'bg-white'}">${amount(x,p.unit)}</button>`).join("")}</div>` : ""}</div>`;
   }).join("");
   $("customList").innerHTML = extras.map((x,i) => `<div class="flex justify-between py-1">${esc(x)}<button class="text-red-600" onclick="extras.splice(${i},1);render()">Hatayein</button></div>`).join("");
-  const n = Object.values(cart).reduce((a,b) => a+b, 0) + extras.length;
+  bar();
+}
+function bar(){
+  const n = Object.entries(cart).reduce((a,[k,c]) => a + (step[k] ? 1 : c), 0) + extras.length;
   $("count").textContent = n + (n===1 ? " item" : " items");
   const t = total();
   if (t.sum) $("count").textContent += ` | Rs ${t.sum}${t.unpriced ? " + market rate" : ""}`;
   $("open").disabled = !n;
 }
+function pick(i,x){
+  const k = key(products[i]);
+  step[k] = x; cart[k] = 1;
+  render();
+}
 function qty(i,d){
-  const k = key(products[i]), n = (cart[k]||0) + d;
+  const p = products[i], k = key(p), n = (cart[k]||0) + d;
+  if (sizes(p) && !cart[k]) step[k] = 1; // button na chuna ho to 1 kg / 1 liter
   n > 0 ? cart[k] = n : delete cart[k];
   render();
 }
@@ -130,14 +148,17 @@ function addCustom(){
   const v = $("custom").value.trim();
   if (v){ extras.push(v); $("custom").value = ""; render(); }
 }
-const lines = () => [...Object.entries(cart).map(([k,n]) => `• ${k} x ${n}`), ...extras.map(x => `• ${x}`)];
+const lines = () => [...Object.entries(cart).map(([k,n]) => {
+  const p = products.find(x => key(x) === k);
+  return p && step[k] ? `• ${p.name}: ${amount(n*step[k], p.unit)}` : `• ${k} x ${n}`;
+}), ...extras.map(x => `• ${x}`)];
 // Total: sirf un cheezon ka jin ki qeemat Sheet mein likhi hai
 const num = v => Number(String(v).replace(/rs\.?|,|\/-|\s/gi,"")) || 0;
 function total(){
   let sum = 0, unpriced = extras.length;
   for (const [k,n] of Object.entries(cart)){
     const p = products.find(x => key(x) === k), r = p ? num(p.price) : 0;
-    r ? sum += r*n : unpriced += n;
+    r ? sum += Math.round(r*n*(step[k]||1)) : unpriced += step[k] ? 1 : n;
   }
   return {sum, unpriced};
 }
@@ -156,7 +177,7 @@ function send(){
   const msg = `*Hamara Rider — Naya Order*\n\n${lines().join("\n")}\n\n${totalText()}\n\n*Naam:* ${name}\n*Phone:* ${phone||"-"}\n*Pata:* ${addr}\n*Note:* ${note||"-"}\n\nAaj ke rate ke mutabiq final bill confirm karein.\n\n📍 Main apni Current Location is ke baad bhej raha/rahi hoon.`;
   location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
-const ICONS = {"All":"🏠","Rashan":"🛒","Sabzi":"🥬","Phal":"🍎","Sabzi & Phal":"🥬","Doodh & Bakery":"🥛","Ghar ka Saman":"🧼","Medicine":"💊"};
+const ICONS = {"All":"🏠","Rashan":"🛒","Sabzi":"🥬","Phal":"🍎","Sabzi & Phal":"🥬","Doodh & Bakery":"🥛","Ghar ka Saman":"🧼","Medicine":"💊","Chai":"🍵"};
 function parseCSV(t){
   return t.split(/\r?\n/).slice(1).map(l => {
     const [name, category, unit, price, image, emoji] = l.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g,"").trim());
